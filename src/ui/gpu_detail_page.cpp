@@ -13,23 +13,6 @@
 namespace monitor
 {
 
-namespace
-{
-
-void updateChart(HistoryChart& chart, const QVector<HistorySeries>& histories, const char* identifier, const MetricValue& current)
-{
-    const HistorySeries* history = findHistorySeries(histories, identifier);
-    if (history != nullptr)
-    {
-        chart.setData(*history, current);
-        return;
-    }
-
-    chart.setData(HistorySeries{}, current);
-}
-
-} // namespace
-
 GpuDetailPage::GpuDetailPage(QWidget* parent)
     : QWidget(parent)
 {
@@ -57,9 +40,11 @@ GpuDetailPage::GpuDetailPage(QWidget* parent)
     summaryLayout->addWidget(m_memoryField, 1, 1);
     rootLayout->addLayout(summaryLayout);
 
+    m_powerChart = new HistoryChart(QStringLiteral("GPU Package 功耗"), QColor(theme::kAccentYellow), 1, this);
     m_clockChart = new HistoryChart(QStringLiteral("GPU Core 频率"), QColor(theme::kAccentCyan), 1, this);
     m_temperatureChart = new HistoryChart(QStringLiteral("GPU Core 温度"), QColor(theme::kOffline), 1, this);
     m_memoryChart = new HistoryChart(QStringLiteral("显存占用"), QColor(theme::kAccentYellow), 0, this);
+    rootLayout->addWidget(m_powerChart, 1);
     rootLayout->addWidget(m_clockChart, 1);
     rootLayout->addWidget(m_temperatureChart, 1);
     rootLayout->addWidget(m_memoryChart, 1);
@@ -73,20 +58,14 @@ void GpuDetailPage::setSnapshot(const GpuSnapshot& snapshot)
     m_clockField->setValue(snapshot.coreClock);
     m_temperatureField->setValue(snapshot.coreTemperature);
     m_memoryField->setValue(snapshot.memoryUsed, 0);
-    updateCharts();
 }
 
-void GpuDetailPage::setHistorySeries(const QVector<HistorySeries>& histories)
+void GpuDetailPage::appendHistorySeries(const QVector<HistorySeries>& histories)
 {
-    m_histories = histories;
-    updateCharts();
-}
-
-void GpuDetailPage::updateCharts()
-{
-    updateChart(*m_clockChart, m_histories, history_id::kGpuClock, m_snapshot.coreClock);
-    updateChart(*m_temperatureChart, m_histories, history_id::kGpuTemperature, m_snapshot.coreTemperature);
-    updateChart(*m_memoryChart, m_histories, history_id::kGpuMemoryUsed, m_snapshot.memoryUsed);
+    m_powerChart->appendData(histories, history_id::kGpuPower, m_snapshot.packagePower);
+    m_clockChart->appendData(histories, history_id::kGpuClock, m_snapshot.coreClock);
+    m_temperatureChart->appendData(histories, history_id::kGpuTemperature, m_snapshot.coreTemperature);
+    m_memoryChart->appendData(histories, history_id::kGpuMemoryUsed, m_snapshot.memoryUsed);
 }
 
 } // namespace monitor

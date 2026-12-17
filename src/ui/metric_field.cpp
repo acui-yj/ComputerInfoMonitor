@@ -1,8 +1,5 @@
 #include "ui/metric_field.h"
 
-#include "ui/theme.h"
-
-#include <QColor>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QSizePolicy>
@@ -12,6 +9,17 @@
 
 namespace monitor
 {
+
+QString formatMemoryUsage(const MemorySnapshot& snapshot)
+{
+    if (!snapshot.used.value.has_value() || !snapshot.total.value.has_value())
+        return QStringLiteral("-- / -- GB");
+
+    if (!std::isfinite(*snapshot.used.value) || !std::isfinite(*snapshot.total.value))
+        return QStringLiteral("-- / -- GB");
+
+    return QStringLiteral("%1 / %2 GB").arg(QString::number(*snapshot.used.value, 'f', 1), QString::number(*snapshot.total.value, 'f', 1));
+}
 
 MetricField::MetricField(const QString& label, QWidget* parent)
     : QWidget(parent)
@@ -43,27 +51,15 @@ MetricField::MetricField(const QString& label, QWidget* parent)
 
 void MetricField::setValue(const MetricValue& metric, int decimalPlaces)
 {
-    if (!metric.value.has_value() || !std::isfinite(*metric.value))
-    {
-        m_valueLabel->setText(QStringLiteral("--"));
-        resetValueColor();
-    }
-    else
-    {
-        m_valueLabel->setText(QString::number(*metric.value, 'f', decimalPlaces));
-    }
+    QString valueText = QStringLiteral("--");
+    if (metric.value.has_value() && std::isfinite(*metric.value))
+        valueText = QString::number(*metric.value, 'f', decimalPlaces);
 
-    m_unitLabel->setText(metric.unit);
-}
+    if (m_valueLabel->text() != valueText)
+        m_valueLabel->setText(valueText);
 
-void MetricField::setValueColor(const QColor& color)
-{
-    m_valueLabel->setStyleSheet(QStringLiteral("color: %1;").arg(color.name()));
-}
-
-void MetricField::resetValueColor()
-{
-    m_valueLabel->setStyleSheet(QString::fromLatin1("color: %1;").arg(QString::fromLatin1(theme::kTextPrimary)));
+    if (m_unitLabel->text() != metric.unit)
+        m_unitLabel->setText(metric.unit);
 }
 
 } // namespace monitor

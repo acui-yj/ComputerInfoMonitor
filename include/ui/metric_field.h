@@ -4,11 +4,12 @@
 
 #include <QWidget>
 
-class QColor;
 class QLabel;
 
 namespace monitor
 {
+
+[[nodiscard]] QString formatMemoryUsage(const MemorySnapshot& snapshot);
 
 class MetricField final : public QWidget
 {
@@ -16,8 +17,6 @@ public:
     explicit MetricField(const QString& label, QWidget* parent = nullptr);
 
     void setValue(const MetricValue& metric, int decimalPlaces = 1);
-    void setValueColor(const QColor& color);
-    void resetValueColor();
 
 private:
     QLabel* m_valueLabel{nullptr};

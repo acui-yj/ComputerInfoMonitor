@@ -34,7 +34,6 @@ private:
     [[nodiscard]] MonitorCard* createGpuCard(QWidget* parent);
     [[nodiscard]] MonitorCard* createMemoryCard(QWidget* parent);
     [[nodiscard]] QWidget* createPowerStrip(QWidget* parent);
-    [[nodiscard]] QString formatMemoryValue(const MemorySnapshot& memory) const;
 
     ConnectionStatusWidget* m_connectionStatus{nullptr};
     MonitorCard* m_cpuCard{nullptr};
@@ -47,6 +46,7 @@ private:
     MetricField* m_gpuClockField{nullptr};
     MetricField* m_gpuTemperatureField{nullptr};
     MetricField* m_gpuMemoryField{nullptr};
+    QLabel* m_lastUpdatedLabel{nullptr};
     QLabel* m_memoryValueLabel{nullptr};
     QLabel* m_totalPowerValueLabel{nullptr};
     QLabel* m_totalPowerUnitLabel{nullptr};

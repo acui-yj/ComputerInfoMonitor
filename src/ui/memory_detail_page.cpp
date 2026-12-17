@@ -3,14 +3,13 @@
 #include "model/history_series_ids.h"
 #include "ui/detail_header.h"
 #include "ui/history_chart.h"
+#include "ui/metric_field.h"
 #include "ui/theme.h"
 
 #include <QColor>
 #include <QLabel>
 #include <QStringLiteral>
 #include <QVBoxLayout>
-
-#include <cmath>
 
 namespace monitor
 {
@@ -41,37 +40,14 @@ MemoryDetailPage::MemoryDetailPage(QWidget* parent)
 void MemoryDetailPage::setSnapshot(const MemorySnapshot& snapshot)
 {
     m_snapshot = snapshot;
-    m_memoryValueLabel->setText(formatMemoryValue(snapshot));
-    updateChart();
+    m_memoryValueLabel->setText(formatMemoryUsage(snapshot));
 }
 
-void MemoryDetailPage::setHistorySeries(const QVector<HistorySeries>& histories)
+void MemoryDetailPage::appendHistorySeries(const QVector<HistorySeries>& histories)
 {
-    m_histories = histories;
-    updateChart();
-}
-
-void MemoryDetailPage::updateChart()
-{
-    const HistorySeries* history = findHistorySeries(m_histories, history_id::kMemoryUsed);
+    const HistorySeries* history = findHistorySeries(histories, history_id::kMemoryUsed);
     if (history != nullptr)
-    {
-        m_memoryChart->setData(*history, m_snapshot.used);
-        return;
-    }
-
-    m_memoryChart->setData(HistorySeries{}, m_snapshot.used);
-}
-
-QString MemoryDetailPage::formatMemoryValue(const MemorySnapshot& snapshot) const
-{
-    if (!snapshot.used.value.has_value() || !snapshot.total.value.has_value())
-        return QStringLiteral("-- / -- GB");
-
-    if (!std::isfinite(*snapshot.used.value) || !std::isfinite(*snapshot.total.value))
-        return QStringLiteral("-- / -- GB");
-
-    return QStringLiteral("%1 / %2 GB").arg(QString::number(*snapshot.used.value, 'f', 1), QString::number(*snapshot.total.value, 'f', 1));
+        m_memoryChart->appendData(*history, m_snapshot.used);
 }
 
 } // namespace monitor
